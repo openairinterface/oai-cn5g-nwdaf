@@ -161,7 +161,7 @@ services:
             - AMF_NOTIFICATION_FORWARD_ROUTE=/sbi/notification/amf
             - SMF_IP_ADDR=http://192.168.70.133
             - SMF_HTTP_VERSION=1
-            - SMF_SUBSCR_ROUTE=/nsmf_event-exposure/v1
+            - SMF_SUBSCR_ROUTE=/nsmf-event-exposure/v1
             - SMF_API_ROUTE=/test/smf
             - SMF_NOTIFY_CORRELATION_ID=string
             - SMF_NOTIFICATION_ID=2
