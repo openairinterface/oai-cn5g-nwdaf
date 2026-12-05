@@ -50,7 +50,7 @@ spec:
             - name: SMF_NOTIFY_CORRELATION_ID
               value: string
             - name: SMF_SUBSCR_ROUTE
-              value: /nsmf_event-exposure/v1
+              value: /nsmf-event-exposure/v1
             - name: MONGODB_COLLECTION_NAME_AMF
               value: amf
             - name: MONGODB_COLLECTION_NAME_SMF

@@ -114,6 +114,26 @@ type CustomizedData struct {
 	TimeStamp   string            `json:"timeStamp,omitempty"`
 }
 
+// UnmarshalJSON accepts the usage report under "Usage Report" (older OAI SMF)
+// and under "UsageReport" (OAI SMF develop, which serialises its OpenAPI
+// model). Without it a report under the other key decodes to all zeros.
+func (c *CustomizedData) UnmarshalJSON(src []byte) error {
+	type customizedDataAlias CustomizedData
+	alias := &struct {
+		UsageReportNoSpace *CustomUsageReport `json:"UsageReport,omitempty"`
+		*customizedDataAlias
+	}{
+		customizedDataAlias: (*customizedDataAlias)(c),
+	}
+	if err := json.Unmarshal(src, alias); err != nil {
+		return err
+	}
+	if alias.UsageReportNoSpace != nil {
+		c.UsageReport = *alias.UsageReportNoSpace
+	}
+	return nil
+}
+
 // NewEventNotification instantiates a new EventNotification object
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
