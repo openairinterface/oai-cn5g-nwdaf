@@ -20,6 +20,13 @@ import (
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
+// The AMF and SMF may still be starting when the NWDAF comes up: a single
+// attempt then leaves the NWDAF without events for its whole lifetime.
+const (
+	subscriptionAttempts   = 30
+	subscriptionRetryDelay = 2 * time.Second
+)
+
 // ------------------------------------------------------------------------------
 // InitConfig - Initialize global variables (cfg and mongoClient) and subscribe to AMF and SMF
 func InitConfig() {
@@ -73,6 +80,15 @@ func amfEventSubscription(
 	amfApiClient := amf_client.NewAPIClient(configuration)
 	resp, r, err := amfApiClient.SubscriptionsCollectionCollectionApi.CreateSubscription(
 		context.Background()).AmfCreateEventSubscription(amfCreateEventSubscription).Execute()
+	for attempt := 1; err != nil && attempt < subscriptionAttempts; attempt++ {
+		log.Printf(
+			"Error when calling `SubscriptionsCollectionCollectionApi.CreateSubscription``: %v (attempt %d/%d, retrying)\n",
+			err, attempt, subscriptionAttempts,
+		)
+		time.Sleep(subscriptionRetryDelay)
+		resp, r, err = amfApiClient.SubscriptionsCollectionCollectionApi.CreateSubscription(
+			context.Background()).AmfCreateEventSubscription(amfCreateEventSubscription).Execute()
+	}
 	if err != nil {
 		log.Printf(
 			"Error when calling `SubscriptionsCollectionCollectionApi.CreateSubscription``: %v\n",
@@ -120,6 +136,15 @@ func smfEventSubscription(smfEventNotifyUri string, smfNfId string) {
 	smfApiClient := smf_client.NewAPIClient(configuration)
 	resp, r, err := smfApiClient.SubscriptionsCollectionApi.CreateIndividualSubcription(
 		context.Background()).NsmfEventExposure(nsmfEventExposure).Execute()
+	for attempt := 1; err != nil && attempt < subscriptionAttempts; attempt++ {
+		log.Printf(
+			"Error when calling `SubscriptionsCollectionApi.CreateIndividualSubcription``: %v (attempt %d/%d, retrying)\n",
+			err, attempt, subscriptionAttempts,
+		)
+		time.Sleep(subscriptionRetryDelay)
+		resp, r, err = smfApiClient.SubscriptionsCollectionApi.CreateIndividualSubcription(
+			context.Background()).NsmfEventExposure(nsmfEventExposure).Execute()
+	}
 	if err != nil {
 		log.Printf(
 			"Error when calling `SubscriptionsCollectionApi.CreateIndividualSubcription``: %v\n",
